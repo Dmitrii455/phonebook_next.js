@@ -11,28 +11,33 @@ export async function GET(request: Request) {
                 console.log(Buffer.from(err.message, 'latin1').toString('utf8'));
             });
         const result = await pool.query(`
-        with w_cab_distinct as (
+            with w_cab_distinct as (
         select distinct on (c."Id") c."Id" from "Cabinets" c 
             left join "Phones" p on p."CabinetId" = c."Id" 
             where p."InternalNumber" is not null or p."CityNumber" is not null or p."MobileNumber" is not null	
         ),
-        w_phones as (select c."Id", c."Name" , json_build_object(
-            'Id', gen_random_uuid(),
-            'AbonentId', a."Id",
-            'Name', a."Name",
-            'SubName', a."SubName",
-            'SortingIndex', a."SortingIndex",
-            'PhoneId', p."Id",
-            'InternalNumber', p."InternalNumber" ,
-            'CityNumber', p."CityNumber" ,
-            'MobileNumber', p."MobileNumber",
-            'SortIndex', p."SortingIndex" 
-            ) as phones
-            from "Phones" p 
-                left join "Cabinets" c on c."Id" = p."CabinetId"
-                left join "Abonents" a on a."PhoneId"  = p."Id" 
-                where p."InternalNumber" is not null or p."CityNumber" is not null or p."MobileNumber" is not null		
-            order by c."Name" 
+        w_abonents as (select a."PhoneId" , json_build_object(
+			'Name', a."Name",
+			'SubName', a."SubName" 
+			) as abonents
+			from "Abonents" a
+			order by a."SortingIndex" ,a."Name" 
+		),
+        w_phones as (select p."CabinetId", json_build_object(
+			'Id', gen_random_uuid(),
+			'InternalNumber', p."InternalNumber" ,
+		    'CityNumber', p."CityNumber" ,
+		    'MobileNumber', p."MobileNumber",
+		    'SortIndex', p."SortingIndex",
+		    'Abonents',(
+		    	select json_agg(a.abonents )
+		    	from w_abonents a where a."PhoneId" = p."Id"
+		    	)
+		    ) as phones
+			from "Phones" p
+			where p."InternalNumber" is not null or p."CityNumber" is not null or p."MobileNumber" is not null
+			group by p."InternalNumber" ,p."CityNumber", p."Id" , p."MobileNumber" , p."SortingIndex"
+            order by p."InternalNumber"
         ),
         w_cabinets as (select d."Id", d."Name", json_build_object(
             'Id', gen_random_uuid(),
@@ -41,13 +46,13 @@ export async function GET(request: Request) {
             'SortIndex', c."SortingIndex",
             'Phones', (
             select json_agg(ph.phones)
-                from w_phones ph  where ph."Id" = c."Id"
+                from w_phones ph  where ph."CabinetId" = c."Id"
             )
             ) as cabinets
             from "Cabinets" c
                 join w_cab_distinct wcd on wcd."Id" = c."Id"  
                 left join "Departments" d on d."Id" = c."DepartmentId" 
-            order by d."Name" 
+            order by d."Name", c."SortingIndex", c."Name" 
         )
         select json_build_object(
             'Id', gen_random_uuid(),
@@ -61,10 +66,6 @@ export async function GET(request: Request) {
         from "Departments" d
         order by d."Name" asc
         `)
-        // return NextResponse.json({
-        //     message: 'hello',
-        //     error: 'Internal Server Error'
-        // })
         return NextResponse.json(result.rows)
     }
     catch (error) {
@@ -72,7 +73,7 @@ export async function GET(request: Request) {
     return new Response(JSON.stringify({ error: 'Failed to fetch users' }), {
       status: 500,
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/json'
       },
     });
   }

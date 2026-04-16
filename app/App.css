@@ -11,6 +11,11 @@
     /* border-right: 3px dotted; */
 }
 
+.border-bottom-01px {
+    border-bottom: 0.1px solid;
+}
+
+
 .border-top-1px {
     border-top: 1px solid;
     /* border-right: 3px dotted; */
@@ -45,7 +50,7 @@
 }
 
 .div-button-select:hover {
-    background-color: rgb(147, 218, 208);
+    background-color: rgb(237, 240, 239);
 }
 
 .div-button {
@@ -53,7 +58,7 @@
 }
 
 .div-button:hover {
-    background-color: rgb(147, 218, 208);
+    background-color: rgb(237, 240, 239);
 }
 
 .flex {
