@@ -124,14 +124,14 @@ async function exportToFile() {
 
 export default function ExportToExcel(props: {}) {
 
-    const [isClient, setIsClient] = useState(false)
+    // const [isClient, setIsClient] = useState(false)
 
-    useEffect(() => {
-        setIsClient(true)
-    }, [])
+    // useEffect(() => {
+    //     setIsClient(true)
+    // }, [])
 
     return (<div>{
-        !isClient ? null :
+        // !isClient ? null :
             <Link href="">
                 <div className="flex">
                     <img src="@../../img/excel-50.png" className='size-50x50' alt='' />

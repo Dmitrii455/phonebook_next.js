@@ -1,11 +1,15 @@
 import ExportToExcel from "./ExporttoExcel";
 import React, { memo } from 'react';
 
+// Для устранения ошибки hydration mismatches. Text content does not match server-rendered HTML ссылка: https://nextjs.org/docs/messages/react-hydration-error
+import dynamic from 'next/dynamic';
+const NoSSR = dynamic(() => import('./ExporttoExcel'), { ssr: false })
+
 // Оборачиваю компонент ExportToExcel в функцию memo, чтобы компонент не перерисовывался. Отрисовывается только при первой загрузке страницы
 const ChildComponent = memo(() => {
     console.log('Child render');
     return (
-        <ExportToExcel />
+        <NoSSR />
     )
 });
 
