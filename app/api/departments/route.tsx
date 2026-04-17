@@ -66,7 +66,7 @@ export async function GET(request: Request) {
         from "Departments" d
         order by d."Name" asc
         `)
-        return NextResponse.json(result.rows)
+        return NextResponse.json(result.rows,{headers :{'Access-Control-Allow-Origin': '*'}}) //headers :{'Access-Control-Allow-Origin': '*' - отключение cors блокировки (междоменные запросы)
     }
     catch (error) {
     console.error('Error fetching departmes:', error);

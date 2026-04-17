@@ -133,7 +133,7 @@ export default function ExportToExcel(props: {}) {
     return (<div>{
         // !isClient ? null :
             <Link href="">
-                <div className="flex">
+                <div className="font-weight-200 padding-left flex color-blue">
                     <img src="@../../img/excel-50.png" className='size-50x50' alt='' />
                     <h3 className='font-weight-200' onClick={exportToFile}>Сохранить в Excel</h3>
                 </div>

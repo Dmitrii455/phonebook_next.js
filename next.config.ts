@@ -5,7 +5,15 @@ const nextConfig: NextConfig = {
 };
 
 module.exports = {
-  allowedDevOrigins: ['192.168.66.47'],
+  allowedDevOrigins: ['192.168.66.34'],
+  async rewrites() {
+    return [
+      {
+        source: '/api/departments',
+        destination: 'https://192.168.66.34:3000/api/departments', // URL внешнего API
+      },
+    ];
+  },
 }
 
 export default nextConfig;
