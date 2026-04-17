@@ -22,6 +22,7 @@ export default function Header(props: { visible: boolean, updateData: Function }
         e.preventDefault(); // Предотвратить переход по ссылке
         props.updateData(!props.visible);
     };
+    // Замена тегов <a> на компонент <Link> для устранения ошибки "Text content does not match server-rendered HTML hydration Invalid HTML Nesting"
     return (
         <div>
             <div className="width-100pct flex justify-content-space-between">
